@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Заказы · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">РАБОЧИЙ СТОЛ</p><h1>Заказы</h1><p class="muted">Создание, обработка и контроль заказов интернет-магазина</p></div>
+  <a class="button primary" href="{{ url_for('new_order') }}">＋ Создать заказ</a>
+</div>
+<section class="stats-grid" aria-label="Суммы заказов по статусам">
+  {% for s in statuses %}<article class="stat-card"><span>{{ s }}</span><strong>{{ totals_by_status.get(s, 0)|money }}</strong></article>{% endfor %}
+</section>
+<form class="filter-panel" method="get">
+  <label class="filter-search">Поиск по номеру или клиенту<input name="q" value="{{ q }}" placeholder="Например, ORD- или Анна Смирнова"></label>
+  <label>Статус<select name="status"><option value="">Все статусы</option>{% for s in statuses %}<option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Оплата<select name="payment"><option value="">Любая</option>{% for p in payment_statuses %}<option value="{{ p }}" {% if payment == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+  <label>Дата с<input type="date" name="from" value="{{ date_from }}"></label>
+  <label>Дата по<input type="date" name="to" value="{{ date_to }}"></label>
+  <div class="filter-actions"><button class="button primary" type="submit">Фильтровать</button><a class="button light" href="{{ url_for('index') }}">Сбросить</a></div>
+</form>
+<div class="section-heading"><h2>Список заказов</h2><span class="result-count">Найдено: {{ orders|length }}</span></div>
+<div class="table-card table-scroll"><table>
+  <thead><tr><th>Номер заказа</th><th>Дата и время (Москва)</th><th>Клиент</th><th>Статус</th><th>Оплата</th><th class="numeric">Сумма</th></tr></thead>
+  <tbody>
+  {% for order in orders %}<tr>
+    <td><a class="table-link" href="{{ url_for('order_detail', order_id=order.id) }}">{{ order.number }}</a></td>
+    <td>{{ order.created_at|moscow }}</td><td>{{ order.customer_name }}</td>
+    <td><span class="status-pill status-{{ loop.index0 }}">{{ order.status }}</span></td>
+    <td>{{ order.payment_status }}</td><td class="numeric money">{{ order.total_cents|money }}</td>
+  </tr>{% else %}<tr><td class="empty-state" colspan="6"><strong>Заказы не найдены</strong><span>Измените параметры фильтра или создайте новый заказ.</span></td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Изменить товар · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">КАТАЛОГ</p><h1>Изменить товар</h1><p class="muted">Изменение цены не меняет цены, уже зафиксированные в заказах.</p></div><a class="button light" href="{{ url_for('products') }}">← К товарам</a></div>
+<form class="form-card narrow-card" method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  <label>Артикул<input name="sku" required maxlength="60" value="{{ product.sku }}"></label>
+  <label>Название<input name="name" required maxlength="160" value="{{ product.name }}"></label>
+  <label>Цена, ₽<input name="price" required inputmode="decimal" value="{{ product.price_cents|price_input }}"></label>
+  <label class="checkbox-label"><input type="checkbox" name="active" {% if product.active %}checked{% endif %}> Активен</label>
+  <div class="form-actions"><button class="button primary">Сохранить</button><a class="button light" href="{{ url_for('products') }}">Отмена</a></div>
+</form>
+{% endblock %}

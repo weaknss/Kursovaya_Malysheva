@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Новый заказ · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ЗАКАЗЫ</p><h1>Создать заказ</h1><p class="muted">Выберите покупателя и добавьте одну или несколько товарных позиций.</p></div><a class="button light" href="{{ url_for('index') }}">← К заказам</a></div>
+{% if not customers or not products %}<div class="notice warning">Для создания заказа сначала добавьте хотя бы одного клиента и один активный товар. <a href="{{ url_for('customers') }}">К клиентам</a> · <a href="{{ url_for('products') }}">К товарам</a></div>{% endif %}
+<form method="post" class="form-card wide-card" id="new-order-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid-two">
+    <label>Клиент<select name="customer_id" required><option value="">Выберите клиента</option>{% for customer in customers %}<option value="{{ customer.id }}">{{ customer.name }} · {{ customer.phone }}</option>{% endfor %}</select></label>
+    <label>Адрес доставки<textarea name="address" rows="2" placeholder="Укажите адрес до перевода заказа в статус «Отправлен»"></textarea></label>
+  </div>
+  <div class="section-heading"><h2>Состав заказа</h2><button class="button light" type="button" id="add-new-item">＋ Добавить позицию</button></div>
+  <div id="new-order-items" class="order-lines">
+    <div class="order-line" data-order-line>
+      <label>Товар<select name="product_id[]" required><option value="">Выберите товар</option>{% for product in products %}<option value="{{ product.id }}">{{ product.name }} · {{ product.price_cents|money }}</option>{% endfor %}</select></label>
+      <label>Количество<input name="quantity[]" type="number" min="1" step="1" value="1" required></label>
+      <button class="button danger-light remove-line" type="button" aria-label="Удалить позицию">Удалить</button>
+    </div>
+  </div>
+  <p class="form-hint">Цена каждого товара фиксируется в заказе на момент его создания.</p>
+  <div class="form-actions"><button class="button primary" {% if not customers or not products %}disabled{% endif %}>Создать заказ</button><a class="button light" href="{{ url_for('index') }}">Отмена</a></div>
+</form>
+<template id="new-item-template"><div class="order-line" data-order-line>
+  <label>Товар<select name="product_id[]" required><option value="">Выберите товар</option>{% for product in products %}<option value="{{ product.id }}">{{ product.name }} · {{ product.price_cents|money }}</option>{% endfor %}</select></label>
+  <label>Количество<input name="quantity[]" type="number" min="1" step="1" value="1" required></label>
+  <button class="button danger-light remove-line" type="button" aria-label="Удалить позицию">Удалить</button>
+</div></template>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }} · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">КАРТОЧКА ЗАКАЗА</p><h1>{{ order.number }}</h1><p class="muted">Создан {{ order.created_at|moscow }} (Europe/Moscow)</p></div><a class="button light" href="{{ url_for('index') }}">← К списку заказов</a></div>
+<div class="detail-grid">
+  <section class="form-card"><h2>Информация о заказе</h2>
+    <dl class="info-list"><div><dt>Клиент</dt><dd>{{ order.customer_name }}</dd></div><div><dt>Телефон</dt><dd>{{ order.phone }}</dd></div><div><dt>Email</dt><dd>{{ order.email or 'Не указан' }}</dd></div><div><dt>Статус</dt><dd><span class="status-pill">{{ order.status }}</span></dd></div><div><dt>Оплата</dt><dd>{{ order.payment_status }}</dd></div></dl>
+    {% if order.cancel_note %}<div class="notice warning">{{ order.cancel_note }}</div>{% endif %}
+    {% if order.status in ('Новый', 'Подтверждён') %}<form method="post" action="{{ url_for('change_address', order_id=order.id) }}" class="inline-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label>Адрес доставки<textarea name="address" rows="2">{{ order.address }}</textarea></label><button class="button light">Сохранить адрес</button></form>
+    {% else %}<div class="address-view"><strong>Адрес доставки</strong><p>{{ order.address or 'Не указан' }}</p></div>{% endif %}
+  </section>
+  <section class="form-card"><h2>Обработка заказа</h2>
+    <form method="post" action="{{ url_for('change_status', order_id=order.id) }}" class="action-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label>Следующий статус<select name="status" {% if not allowed %}disabled{% endif %}>{% for s in allowed %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label><button class="button primary" {% if not allowed %}disabled{% endif %}>Изменить статус</button>{% if not allowed %}<p class="form-hint">Для этого заказа дальнейшие переходы статусов не предусмотрены.</p>{% endif %}</form>
+    <hr class="soft-divider">
+    <form method="post" action="{{ url_for('change_payment', order_id=order.id) }}" class="action-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label>Статус оплаты<select name="payment">{% for p in payment_statuses %}<option value="{{ p }}" {% if order.payment_status == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label><button class="button light">Сохранить оплату</button></form>
+  </section>
+</div>
+<section class="table-card section-gap">
+  <div class="card-heading"><div><h2>Товары в заказе</h2><p class="muted">Цена в строке — зафиксированная цена на момент добавления.</p></div></div>
+  <div class="table-scroll"><table><thead><tr><th>Артикул</th><th>Товар</th><th class="numeric">Количество</th><th class="numeric">Цена за единицу</th><th class="numeric">Сумма</th></tr></thead><tbody>
+  {% for item in items %}<tr><td>{{ item.sku }}</td><td>{{ item.product_name }}{% if not item.product_active %} <span class="small-pill inactive">Неактивен</span>{% endif %}</td><td class="numeric">{{ item.quantity }}</td><td class="numeric money">{{ item.price_cents|money }}</td><td class="numeric money">{{ (item.quantity * item.price_cents)|money }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><th colspan="4" class="numeric">Итого</th><th class="numeric grand-total">{{ order.total_cents|money }}</th></tr></tfoot></table></div>
+  {% if order.status == 'Новый' %}
+  <details class="edit-items"><summary>Изменить состав заказа</summary>
+    <p class="form-hint">Редактирование доступно только для нового заказа. Если оставить тот же товар в строке, его зафиксированная цена сохранится. Новый товар добавится по текущей цене каталога.</p>
+    <form method="post" action="{{ url_for('update_order_items', order_id=order.id) }}" id="edit-order-items"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <div id="existing-order-items" class="order-lines">
+      {% for item in items %}<div class="order-line" data-order-line>
+        <input type="hidden" name="item_id[]" value="{{ item.id }}">
+        <label>Товар<select name="product_id[]" required><option value="">Выберите товар</option>{% for product in products %}<option value="{{ product.id }}" {% if product.id == item.product_id %}selected{% endif %}>{{ product.name }} · {{ product.price_cents|money }}{% if not product.active %} (неактивен){% endif %}</option>{% endfor %}</select></label>
+        <label>Количество<input name="quantity[]" type="number" min="1" step="1" value="{{ item.quantity }}" required></label>
+        <button class="button danger-light remove-line" type="button">Убрать</button>
+      </div>{% endfor %}
+      </div>
+      <template id="edit-item-template"><div class="order-line" data-order-line><input type="hidden" name="item_id[]" value=""><label>Товар<select name="product_id[]" required><option value="">Выберите товар</option>{% for product in products if product.active %}<option value="{{ product.id }}">{{ product.name }} · {{ product.price_cents|money }}</option>{% endfor %}</select></label><label>Количество<input name="quantity[]" type="number" min="1" step="1" value="1" required></label><button class="button danger-light remove-line" type="button">Убрать</button></div></template>
+      <div class="form-actions"><button class="button light" type="button" id="add-edit-item">＋ Добавить позицию</button><button class="button primary">Сохранить состав</button></div>
+    </form>
+  </details>
+  {% else %}<p class="form-hint padded-hint">Состав закрыт для редактирования: заказ уже не в статусе «Новый».</p>{% endif %}
+</section>
+<section class="form-card section-gap"><h2>История изменений</h2><ol class="history-list">{% for event in history %}<li><time>{{ event.created_at|moscow }}</time><span>{{ event.message }}</span></li>{% else %}<li>История пока пуста</li>{% endfor %}</ol></section>
+{% endblock %}

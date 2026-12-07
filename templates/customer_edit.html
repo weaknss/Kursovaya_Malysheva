@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Изменить клиента · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">КЛИЕНТЫ</p><h1>Изменить клиента</h1></div><a class="button light" href="{{ url_for('customers') }}">← К клиентам</a></div>
+<form class="form-card narrow-card" method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  <label>Имя<input name="name" required maxlength="160" value="{{ customer.name }}"></label>
+  <label>Телефон<input name="phone" required maxlength="40" value="{{ customer.phone }}"></label>
+  <label>Email, необязательно<input name="email" type="email" maxlength="160" value="{{ customer.email or '' }}"></label>
+  <div class="form-actions"><button class="button primary">Сохранить</button><a class="button light" href="{{ url_for('customers') }}">Отмена</a></div>
+</form>
+{% endblock %}

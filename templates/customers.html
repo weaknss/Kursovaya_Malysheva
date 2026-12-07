@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Клиенты · Учёт заказов{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">СПРАВОЧНИК</p><h1>Клиенты</h1><p class="muted">Контактные данные покупателей</p></div></div>
+<div class="content-grid">
+  <form class="form-card" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <h2>Добавить клиента</h2>
+    <label>Имя<input name="name" required maxlength="160" placeholder="Имя и фамилия"></label>
+    <label>Телефон<input name="phone" required maxlength="40" placeholder="+7 900 000-00-00"></label>
+    <label>Email, необязательно<input name="email" type="email" maxlength="160" placeholder="name@example.test"></label>
+    <button class="button primary">Добавить клиента</button>
+  </form>
+  <section class="table-card"><div class="table-scroll"><table>
+    <thead><tr><th>Имя</th><th>Телефон</th><th>Email</th><th>Действия</th></tr></thead>
+    <tbody>{% for customer in customers %}<tr><td>{{ customer.name }}</td><td class="nowrap">{{ customer.phone }}</td><td>{{ customer.email or '—' }}</td><td><a class="text-action" href="{{ url_for('edit_customer', customer_id=customer.id) }}">Изменить</a></td></tr>
+    {% else %}<tr><td colspan="4" class="empty-state"><strong>Клиентов пока нет</strong><span>Добавьте первого клиента с помощью формы.</span></td></tr>{% endfor %}</tbody>
+  </table></div></section>
+</div>
+{% endblock %}
